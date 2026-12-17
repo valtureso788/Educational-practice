@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164b3b">
+  <title>Карта мест — прототип</title>
+  <style>
+    :root {
+      --ink: #17231e;
+      --muted: #65756c;
+      --green: #164b3b;
+      --green-soft: #e8f4e8;
+      --lime: #d7f36a;
+      --line: #e1e9e2;
+      --paper: #f5f7f3;
+      --red: #a64e3c;
+      --red-soft: #fff0ec;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #85b8a1; outline-offset: 3px; }
+    .app { width: min(1120px, 100%); min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; background: white; box-shadow: 0 0 60px rgba(17, 47, 35, .06); }
+    .top { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 30px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: var(--green); color: var(--lime); font-size: 19px; }
+    h1 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .subhead { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .demo-badge { padding: 7px 10px; border: 1px solid #e8d89c; border-radius: 99px; background: #fff9e6; color: #705919; font-size: 10px; font-weight: 850; letter-spacing: .05em; }
+    .back-link { color: var(--green); font-size: 12px; font-weight: 750; text-decoration: none; }
+    main { flex: 1; padding: 30px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .18s ease-out; }
+    @keyframes appear { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .screen-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 21px; }
+    h2 { margin: 0; font-size: clamp(23px, 3vw, 32px); letter-spacing: -.04em; }
+    .screen-heading p { max-width: 440px; margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .stat { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+    .stat strong { color: var(--green); font-size: 22px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filter { min-height: 37px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: white; color: #52635a; cursor: pointer; font-size: 11px; font-weight: 750; }
+    .filter:hover { border-color: #9fbdac; }
+    .filter.active { border-color: var(--green); background: var(--green); color: white; }
+    .map-wrap { position: relative; min-height: 390px; padding: 40px 30px 28px; overflow: hidden; border: 1px solid #dfe7df; border-radius: 17px; background-color: #f8faf6; background-image: linear-gradient(rgba(38, 77, 54, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(38, 77, 54, .035) 1px, transparent 1px); background-size: 28px 28px; }
+    .map-label { position: absolute; top: 14px; color: #7d8f83; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .map-label.windows { left: 30px; }
+    .map-label.room { right: 30px; }
+    .seat-grid { width: min(650px, 100%); margin: 20px auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 4vw, 35px); }
+    .seat { min-height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 2px solid #94c19e; border-radius: 14px; background: #f1f8ee; color: #265a3b; box-shadow: 0 5px 13px rgba(42, 84, 48, .06); cursor: pointer; transition: transform .16s, box-shadow .16s; }
+    .seat:hover { transform: translateY(-2px); box-shadow: 0 9px 18px rgba(42, 84, 48, .12); }
+    .seat.busy { border-color: #e7aa9c; background: var(--red-soft); color: var(--red); }
+    .seat.unavailable { border-color: #bac4bd; background: #f0f2f0; color: #65736b; }
+    .seat[hidden] { display: none; }
+    .seat-code { font-size: 19px; font-weight: 850; }
+    .seat-state { font-size: 10px; font-weight: 750; }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 17px; color: var(--muted); font-size: 11px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #69a873; }
+    .dot.busy { background: #d97b64; }
+    .dot.unavailable { background: #89968d; }
+    .freshness { margin-left: auto; }
+    .notice { margin-top: 20px; padding: 13px 15px; border: 1px solid #f0dfab; border-radius: 11px; background: #fff9e6; color: #68551e; font-size: 11px; line-height: 1.55; }
+    .detail-card { max-width: 620px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .detail-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .detail-top strong { font-size: 20px; }
+    .status { padding: 7px 10px; border-radius: 99px; background: var(--green-soft); color: #27623e; font-size: 11px; font-weight: 800; }
+    .status.busy { background: var(--red-soft); color: var(--red); }
+    .status.unavailable { background: #eef0ee; color: #58665d; }
+    .detail-card p { margin: 17px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .detail-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .meta-box { padding: 12px; border-radius: 10px; background: #f6f8f5; }
+    .meta-box span { display: block; color: var(--muted); font-size: 10px; }
+    .meta-box strong { display: block; margin-top: 5px; font-size: 12px; }
+    .button { min-height: 42px; padding: 0 15px; border: 0; border-radius: 9px; background: var(--green); color: white; cursor: pointer; font-size: 12px; font-weight: 800; }
+    .button:hover { background: #205e49; }
+    .button.secondary { border: 1px solid var(--line); background: white; color: var(--green); }
+    .button.small { min-height: 33px; padding: 0 11px; font-size: 10px; }
+    .button:disabled { opacity: .45; cursor: not-allowed; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .chart-card { padding: 21px; border: 1px solid var(--line); border-radius: 16px; }
+    .chart-top { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+    .chart-top strong { font-size: 14px; }
+    .chart-top span { color: var(--muted); font-size: 10px; }
+    .chart { height: 245px; display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 10px; padding: 10px 10px 0; border-bottom: 1px solid #dfe7df; background: repeating-linear-gradient(to top, transparent 0, transparent 48px, #edf1ec 49px, transparent 50px); }
+    .bar-wrap { height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 7px; }
+    .bar { width: min(34px, 100%); min-height: 3px; border-radius: 7px 7px 0 0; background: #a6cba8; }
+    .bar.peak { background: var(--green); }
+    .bar-value { color: #738178; font-size: 9px; }
+    .bar-label { margin-bottom: -20px; color: #77867d; font-size: 9px; }
+    .chart-legend { margin-top: 30px; color: var(--muted); font-size: 11px; }
+    .settings { max-width: 680px; padding: 5px 20px; border: 1px solid var(--line); border-radius: 15px; }
+    .setting { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .setting:last-child { border-bottom: 0; }
+    .setting strong { display: block; font-size: 12px; }
+    .setting small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    select { min-height: 37px; padding: 0 30px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font-size: 11px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .admin-seat { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; }
+    .admin-seat strong { font-size: 12px; }
+    .admin-seat select { width: 100%; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 3; max-width: min(360px, calc(100vw - 40px)); padding: 13px 17px; border-radius: 10px; background: #183a2d; color: white; box-shadow: 0 8px 26px rgba(0,0,0,.18); font-size: 12px; }
+    .toast[hidden] { display: none; }
+    .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+    .tab { min-height: 64px; border: 0; background: white; color: #728078; cursor: pointer; font-size: 11px; font-weight: 750; }
+    .tab.active { box-shadow: inset 0 3px var(--green); color: var(--green); }
+    @media (max-width: 650px) {
+      .top { padding: 13px 17px; }
+      .top-actions { align-items: end; flex-direction: column-reverse; gap: 7px; }
+      main { padding: 22px 17px; }
+      .screen-heading { align-items: start; flex-direction: column; }
+      .stat { align-self: end; }
+      .map-wrap { min-height: 370px; padding: 40px 14px 22px; }
+      .map-label.windows { left: 14px; }
+      .map-label.room { right: 14px; }
+      .seat-grid { gap: 11px; }
+      .seat { min-height: 86px; }
+      .seat-state { max-width: 76px; text-align: center; line-height: 1.25; }
+      .freshness { width: 100%; margin-left: 0; }
+      .chart { gap: 5px; }
+      .admin-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 390px) {
+      .demo-badge { font-size: 9px; }
+      .back-link { font-size: 10px; }
+      .brand-icon { width: 34px; height: 34px; }
+      h1 { font-size: 14px; }
+      .seat { min-height: 76px; }
+      .chart { gap: 2px; padding-right: 3px; padding-left: 3px; }
+      .bar { width: 75%; }
+      .admin-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⌂</span>
+        <div><h1>Зона самостоятельной работы</h1><div class="subhead">Информационная карта мест</div></div>
+      </div>
+      <div class="top-actions"><a class="back-link" href="../index.html">← О проекте</a><span class="demo-badge">ДЕМО · МАКЕТНЫЕ ДАННЫЕ</span></div>
+    </header>
+    <main>
+      <section id="map" class="screen active" aria-labelledby="map-title">
+        <div class="screen-heading">
+          <div><h2 id="map-title">Выберите место</h2><p>Посмотрите статус и отметки места. Свободное место не бронируется — статус может измениться.</p></div>
+          <div class="stat"><strong id="freeCount">4</strong> из 6 свободны</div>
+        </div>
+        <div class="filters" role="group" aria-label="Фильтр мест">
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">Все места</button>
+          <button class="filter" type="button" data-filter="free" aria-pressed="false">Свободные</button>
+          <button class="filter" type="button" data-filter="socket" aria-pressed="false">С розеткой</button>
+          <button class="filter" type="button" data-filter="quiet" aria-pressed="false">Тихая зона</button>
+        </div>
+        <div class="map-wrap">
+          <span class="map-label windows">Окна</span><span class="map-label room">Тихая зона</span>
+          <div class="seat-grid" id="seatGrid" aria-label="План зоны">
+            <button class="seat" type="button" data-id="A1" data-status="free" data-socket="true" data-quiet="true"><span class="seat-code">A1</span><span class="seat-state">Свободно · розетка</span></button>
+            <button class="seat busy" type="button" data-id="A2" data-status="busy" data-socket="false" data-quiet="true"><span class="seat-code">A2</span><span class="seat-state">Занято · тихо</span></button>
+            <button class="seat" type="button" data-id="A3" data-status="free" data-socket="true" data-quiet="false"><span class="seat-code">A3</span><span class="seat-state">Свободно · розетка</span></button>
+            <button class="seat" type="button" data-id="B1" data-status="free" data-socket="false" data-quiet="true"><span class="seat-code">B1</span><span class="seat-state">Свободно · тихо</span></button>
+            <button class="seat busy" type="button" data-id="B2" data-status="busy" data-socket="true" data-quiet="false"><span class="seat-code">B2</span><span class="seat-state">Занято · розетка</span></button>
+            <button class="seat" type="button" data-id="B3" data-status="free" data-socket="true" data-quiet="true"><span class="seat-code">B3</span><span class="seat-state">Свободно · розетка · тихо</span></button>
+          </div>
+        </div>
+        <div class="legend" aria-label="Условные обозначения">
+          <span class="legend-item"><i class="dot"></i> Свободно</span><span class="legend-item"><i class="dot busy"></i> Занято</span><span class="legend-item"><i class="dot unavailable"></i> Недоступно</span><span class="freshness" id="lastUpdated">Обновлено: макетные данные</span>
+        </div>
+        <div class="notice">Это кликабельный учебный прототип. Данные не подключены к реальному коворкингу, а обновления сохраняются только в этом браузере.</div>
+      </section>
+
+      <section id="place" class="screen" aria-labelledby="place-title">
+        <div class="screen-heading"><div><h2 id="place-title">Информация о месте</h2><p>Проверьте состояние и особенности выбранного места.</p></div></div>
+        <article class="detail-card">
+          <div class="detail-top"><strong id="placeName">Место A1</strong><span id="placeStatus" class="status">Свободно</span></div>
+          <p id="placeDescription">Выберите место на карте, чтобы увидеть его подробности.</p>
+          <div class="detail-meta"><div class="meta-box"><span>Розетка</span><strong id="placeSocket">—</strong></div><div class="meta-box"><span>Зона</span><strong id="placeZone">—</strong></div></div>
+          <div class="button-row"><button class="button secondary" type="button" data-go="map">Вернуться к карте</button><button class="button" id="rulesButton" type="button">Правила посадки</button></div>
+        </article>
+        <div class="notice">Карта показывает доступность на момент последнего обновления и не является системой бронирования.</div>
+      </section>
+
+      <section id="history" class="screen" aria-labelledby="history-title">
+        <div class="screen-heading"><div><h2 id="history-title">Загрузка по часам</h2><p>Пример того, как может выглядеть история занятости после накопления данных.</p></div></div>
+        <div class="chart-card">
+          <div class="chart-top"><strong>Доля занятых мест · условный будний день</strong><span>Иллюстрация, не реальные измерения</span></div>
+          <div class="chart" role="img" aria-label="Условный график занятости с пиком в середине дня">
+            <div class="bar-wrap"><span class="bar-value">20%</span><i class="bar" style="height:20%"></i><span class="bar-label">9</span></div>
+            <div class="bar-wrap"><span class="bar-value">25%</span><i class="bar" style="height:25%"></i><span class="bar-label">10</span></div>
+            <div class="bar-wrap"><span class="bar-value">35%</span><i class="bar" style="height:35%"></i><span class="bar-label">11</span></div>
+            <div class="bar-wrap"><span class="bar-value">50%</span><i class="bar" style="height:50%"></i><span class="bar-label">12</span></div>
+            <div class="bar-wrap"><span class="bar-value">65%</span><i class="bar peak" style="height:65%"></i><span class="bar-label">13</span></div>
+            <div class="bar-wrap"><span class="bar-value">80%</span><i class="bar peak" style="height:80%"></i><span class="bar-label">14</span></div>
+            <div class="bar-wrap"><span class="bar-value">90%</span><i class="bar peak" style="height:90%"></i><span class="bar-label">15</span></div>
+            <div class="bar-wrap"><span class="bar-value">85%</span><i class="bar peak" style="height:85%"></i><span class="bar-label">16</span></div>
+            <div class="bar-wrap"><span class="bar-value">70%</span><i class="bar peak" style="height:70%"></i><span class="bar-label">17</span></div>
+            <div class="bar-wrap"><span class="bar-value">55%</span><i class="bar" style="height:55%"></i><span class="bar-label">18</span></div>
+            <div class="bar-wrap"><span class="bar-value">35%</span><i class="bar" style="height:35%"></i><span class="bar-label">19</span></div>
+            <div class="bar-wrap"><span class="bar-value">20%</span><i class="bar" style="height:20%"></i><span class="bar-label">20</span></div>
+          </div>
+          <div class="chart-legend">Значения приведены только для демонстрации интерфейса. Замените их фактическими наблюдениями после пилота.</div>
+        </div>
+      </section>
+
+      <section id="settings" class="screen" aria-labelledby="settings-title">
+        <div class="screen-heading"><div><h2 id="settings-title">Режим администратора</h2><p>Настройки сохраняются локально в браузере. Это демонстрация сценария, а не защищённая админ-панель.</p></div></div>
+        <div class="settings">
+          <div class="setting"><div><strong>Срок актуальности статуса</strong><small>Порог для визуального напоминания</small></div><select id="freshnessSelect" aria-label="Срок актуальности"><option value="10">10 минут</option><option value="30">30 минут</option></select></div>
+          <div class="setting"><div><strong>Напоминание об обновлении</strong><small>Интервал для проверки карты</small></div><select id="reminderSelect" aria-label="Интервал напоминания"><option value="30">Каждые 30 минут</option><option value="60">Каждый час</option></select></div>
+        </div>
+        <h3 style="margin:22px 0 10px;font-size:14px">Изменить статус места</h3>
+        <div id="adminGrid" class="admin-grid"></div>
+        <div class="button-row"><button class="button" id="saveSettings" type="button">Сохранить настройки</button><button class="button secondary" id="resetDemo" type="button">Сбросить демо-данные</button></div>
+        <div class="notice">Изменения видны только в этом браузере и не публикуются для других посетителей. В реальном сервисе нужны сервер, разграничение доступа и ответственный за актуальность.</div>
+      </section>
+    </main>
+    <nav class="tabbar" aria-label="Разделы прототипа">
+      <button class="tab active" type="button" data-target="map" aria-current="page">Карта</button>
+      <button class="tab" type="button" data-target="place">Место</button>
+      <button class="tab" type="button" data-target="history">История</button>
+      <button class="tab" type="button" data-target="settings">Настройки</button>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    const defaultSeats = [
+      { id: "A1", status: "free", socket: true, quiet: true },
+      { id: "A2", status: "busy", socket: false, quiet: true },
+      { id: "A3", status: "free", socket: true, quiet: false },
+      { id: "B1", status: "free", socket: false, quiet: true },
+      { id: "B2", status: "busy", socket: true, quiet: false },
+      { id: "B3", status: "free", socket: true, quiet: true }
+    ];
+    const storageKey = "coworking-seat-prototype-v1";
+    let seats = loadSeats();
+    let selectedSeat = seats[0];
+    let toastTimer;
+
+    function loadSeats() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (Array.isArray(saved) && saved.length === defaultSeats.length && saved.every((seat, index) =>
+          seat.id === defaultSeats[index].id && ["free", "busy", "unavailable"].includes(seat.status))) {
+          return saved.map((seat, index) => ({ ...defaultSeats[index], status: seat.status }));
+        }
+      } catch (error) {
+        showToast("Не удалось прочитать сохранённые данные. Используются демонстрационные значения.");
+      }
+      return defaultSeats.map(seat => ({ ...seat }));
+    }
+
+    function persistSeats() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(seats.map(({ id, status }) => ({ id, status }))));
+      } catch (error) {
+        showToast("Браузер не разрешил сохранить настройки. Изменения действуют только до закрытия страницы.");
+      }
+    }
+
+    function hasSavedSeats() {
+      try {
+        return Boolean(localStorage.getItem(storageKey));
+      } catch (error) {
+        showToast("Браузер ограничил доступ к локальным данным.");
+        return false;
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const settings = JSON.parse(localStorage.getItem(storageKey + "-settings") || "null");
+        if (settings && ["10", "30"].includes(settings.freshness)) {
+          document.getElementById("freshnessSelect").value = settings.freshness;
+        }
+        if (settings && ["30", "60"].includes(settings.reminder)) {
+          document.getElementById("reminderSelect").value = settings.reminder;
+        }
+      } catch (error) {
+        showToast("Не удалось прочитать настройки. Используются значения по умолчанию.");
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.toggle("active", screen.id === id));
+      document.querySelectorAll(".tab").forEach(tab => {
+        const active = tab.dataset.target === id;
+        tab.classList.toggle("active", active);
+        if (active) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      });
+    }
+
+    function seatLabel(status) {
+      return status === "free" ? "Свободно" : status === "busy" ? "Занято" : "Недоступно";
+    }
+
+    function renderSeats() {
+      const grid = document.getElementById("seatGrid");
+      grid.querySelectorAll(".seat").forEach(button => {
+        const seat = seats.find(item => item.id === button.dataset.id);
+        button.dataset.status = seat.status;
+        button.classList.toggle("busy", seat.status === "busy");
+        button.classList.toggle("unavailable", seat.status === "unavailable");
+        const traits = [seat.socket ? "розетка" : "", seat.quiet ? "тихо" : ""].filter(Boolean);
+        button.querySelector(".seat-state").textContent = [seatLabel(seat.status), ...traits].join(" · ");
+      });
+      document.getElementById("freeCount").textContent = String(seats.filter(seat => seat.status === "free").length);
+      document.getElementById("lastUpdated").textContent = "Обновлено: " + (hasSavedSeats() ? "в этой демо-сессии" : "макетные данные");
+      renderAdmin();
+      applyActiveFilter();
+    }
+
+    function applyActiveFilter() {
+      const activeFilter = document.querySelector(".filter.active").dataset.filter;
+      document.querySelectorAll(".seat").forEach(button => {
+        const seat = seats.find(item => item.id === button.dataset.id);
+        const visible = activeFilter === "all" ||
+          (activeFilter === "free" && seat.status === "free") ||
+          (activeFilter === "socket" && seat.socket) ||
+          (activeFilter === "quiet" && seat.quiet);
+        button.hidden = !visible;
+      });
+    }
+
+    function renderAdmin() {
+      document.getElementById("adminGrid").innerHTML = seats.map(seat =>
+        `<label class="admin-seat"><strong>Место ${seat.id}</strong><select data-seat="${seat.id}" aria-label="Статус места ${seat.id}"><option value="free"${seat.status === "free" ? " selected" : ""}>Свободно</option><option value="busy"${seat.status === "busy" ? " selected" : ""}>Занято</option><option value="unavailable"${seat.status === "unavailable" ? " selected" : ""}>Недоступно</option></select></label>`
+      ).join("");
+    }
+
+    function renderPlaceDetails() {
+      document.getElementById("placeName").textContent = "Место " + selectedSeat.id;
+      const status = document.getElementById("placeStatus");
+      status.textContent = seatLabel(selectedSeat.status);
+      status.className = "status" + (selectedSeat.status === "free" ? "" : " " + selectedSeat.status);
+      document.getElementById("placeDescription").textContent = selectedSeat.status === "free"
+        ? "Место доступно по последнему макетному статусу. Перед визитом проверьте время обновления."
+        : "Место сейчас отмечено как «" + seatLabel(selectedSeat.status).toLowerCase() + "». Выберите другое место на карте.";
+      document.getElementById("placeSocket").textContent = selectedSeat.socket ? "Есть" : "Нет";
+      document.getElementById("placeZone").textContent = selectedSeat.quiet ? "Тихая зона" : "Общая зона";
+    }
+
+    function selectSeat(id) {
+      selectedSeat = seats.find(seat => seat.id === id) || seats[0];
+      renderPlaceDetails();
+      showScreen("place");
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => showScreen(tab.dataset.target)));
+    document.querySelectorAll(".seat").forEach(button => button.addEventListener("click", () => selectSeat(button.dataset.id)));
+    document.querySelectorAll(".filter").forEach(filter => filter.addEventListener("click", () => {
+      document.querySelectorAll(".filter").forEach(item => {
+        item.classList.toggle("active", item === filter);
+        item.setAttribute("aria-pressed", String(item === filter));
+      });
+      applyActiveFilter();
+    }));
+    document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.go)));
+    document.getElementById("rulesButton").addEventListener("click", () =>
+      showToast("Карта не бронирует место. Уточните правила посадки у администратора."));
+    document.getElementById("adminGrid").addEventListener("change", event => {
+      const id = event.target.dataset.seat;
+      if (!id) return;
+      seats = seats.map(seat => seat.id === id ? { ...seat, status: event.target.value } : seat);
+      persistSeats();
+      renderSeats();
+      if (selectedSeat.id === id) {
+        selectedSeat = seats.find(seat => seat.id === id);
+        renderPlaceDetails();
+      }
+      showToast("Демо-статус места " + id + " изменён.");
+    });
+    document.getElementById("saveSettings").addEventListener("click", () => {
+      const settings = {
+        freshness: document.getElementById("freshnessSelect").value,
+        reminder: document.getElementById("reminderSelect").value
+      };
+      try {
+        localStorage.setItem(storageKey + "-settings", JSON.stringify(settings));
+        showToast("Демо-настройки сохранены в этом браузере.");
+      } catch (error) {
+        showToast("Не удалось сохранить настройки в браузере.");
+      }
+    });
+    document.getElementById("resetDemo").addEventListener("click", () => {
+      seats = defaultSeats.map(seat => ({ ...seat }));
+      try {
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem(storageKey + "-settings");
+      } catch (error) {
+        showToast("Не удалось удалить сохранённые данные браузера.");
+      }
+      document.getElementById("freshnessSelect").value = "10";
+      document.getElementById("reminderSelect").value = "30";
+      renderSeats();
+      showToast("Демо-данные возвращены к исходным значениям.");
+    });
+
+    loadSettings();
+    renderSeats();
+  </script>
+</body>
+</html>

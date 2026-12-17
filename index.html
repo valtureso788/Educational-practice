@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251f">
+  <meta name="description" content="Учебный проект: от интервью с заказчиком до прототипа карты свободных мест.">
+  <title>Свободное место — учебный проект</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231e;
+      --muted: #64736b;
+      --paper: #f5f6f1;
+      --surface: #fff;
+      --line: #e2e8e1;
+      --green: #164b3b;
+      --lime: #d7f36a;
+      --coral: #ff8068;
+      --shadow: 0 18px 55px rgba(20, 43, 34, .09);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; text-decoration: none; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--green); color: var(--lime); font-size: 19px; }
+    .nav { display: flex; align-items: center; gap: 26px; }
+    .nav a { color: var(--muted); font-size: 13px; font-weight: 650; text-decoration: none; }
+    .nav a:hover { color: var(--green); }
+    .nav .nav-cta { padding: 11px 16px; border-radius: 999px; background: var(--green); color: white; }
+    .hero { position: relative; overflow: hidden; min-height: 500px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 24px; margin: 12px auto 0; padding: 64px 7%; border-radius: 28px; background: var(--green); color: white; }
+    .hero:after { content: ""; position: absolute; width: 420px; height: 420px; right: -100px; top: -160px; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; box-shadow: 0 0 0 38px rgba(255,255,255,.035), 0 0 0 78px rgba(255,255,255,.025); }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--lime); font-size: 11px; letter-spacing: .14em; font-weight: 800; text-transform: uppercase; }
+    .eyebrow:before { content: ""; width: 20px; height: 2px; background: currentColor; }
+    h1 { max-width: 610px; margin: 20px 0 16px; font-size: clamp(42px, 6vw, 72px); line-height: .98; letter-spacing: -.055em; }
+    .hero-copy { max-width: 480px; color: #d5e0da; font-size: 17px; line-height: 1.65; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 19px; border: 1px solid transparent; border-radius: 999px; background: var(--lime); color: var(--ink); font-size: 14px; font-weight: 800; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.15); }
+    .button.secondary { border-color: rgba(255,255,255,.3); background: transparent; color: white; }
+    .mockup { position: relative; z-index: 1; width: min(100%, 410px); justify-self: end; padding: 17px; border: 1px solid rgba(255,255,255,.35); border-radius: 23px; background: rgba(255,255,255,.11); backdrop-filter: blur(8px); transform: rotate(2deg); }
+    .mock-card { padding: 21px; border-radius: 15px; background: #fff; color: var(--ink); box-shadow: 0 15px 40px rgba(0,0,0,.14); }
+    .mock-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .mock-head strong { font-size: 15px; }
+    .live { padding: 6px 9px; border-radius: 99px; background: #e4f6df; color: #247044; font-size: 10px; font-weight: 800; }
+    .seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .seat { min-height: 66px; display: grid; place-content: center; gap: 4px; border: 1px solid #d6e5d7; border-radius: 11px; background: #eff8ed; color: #245c3e; text-align: center; font-size: 12px; font-weight: 800; }
+    .seat small { color: #64806c; font-size: 9px; font-weight: 600; }
+    .seat.busy { border-color: #f2d5ce; background: #fff1ed; color: #a64e3c; }
+    .mock-foot { display: flex; justify-content: space-between; margin-top: 15px; color: var(--muted); font-size: 10px; }
+    .section { padding: 88px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+    .section-tag { margin-bottom: 12px; color: #54806b; font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { max-width: 600px; margin: 0; font-size: clamp(31px, 4vw, 48px); line-height: 1.08; letter-spacing: -.04em; }
+    .section-lead { max-width: 390px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .problem-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .problem-card { min-height: 188px; padding: 23px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .card-number { color: #7d9789; font-size: 12px; font-weight: 800; }
+    .problem-card h3 { margin: 30px 0 8px; font-size: 18px; letter-spacing: -.02em; }
+    .problem-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .need { display: grid; grid-template-columns: .75fr 1.25fr; gap: 30px; align-items: stretch; margin-top: 18px; padding: 30px; border-radius: 18px; background: #eaf0e9; }
+    .need-label { color: #6a7c70; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .need blockquote { margin: 10px 0 0; font-size: 22px; font-weight: 750; line-height: 1.4; letter-spacing: -.025em; }
+    .need p { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .step { position: relative; min-height: 205px; padding: 23px; border-radius: 17px; background: var(--surface); border: 1px solid var(--line); }
+    .step:not(:last-child):after { content: "→"; position: absolute; top: 24px; right: -18px; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green); font-weight: 900; }
+    .step-num { color: #4a8065; font-size: 11px; font-weight: 850; letter-spacing: .1em; }
+    .step h3 { margin: 28px 0 8px; font-size: 17px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .deliverables { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .deliverable { display: flex; align-items: center; gap: 17px; min-height: 91px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: white; text-decoration: none; transition: border-color .2s, transform .2s; }
+    .deliverable:hover { transform: translateY(-2px); border-color: #8db4a0; }
+    .file-icon { width: 42px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: #e8f1e9; color: var(--green); font-size: 11px; font-weight: 900; }
+    .file-title { display: block; font-size: 14px; font-weight: 800; }
+    .file-detail { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .arrow { margin-left: auto; color: #7e9588; font-size: 20px; }
+    .note { display: flex; gap: 12px; margin-top: 18px; padding: 16px 18px; border: 1px solid #e8d89c; border-radius: 13px; background: #fff9e6; color: #6f5a1d; font-size: 12px; line-height: 1.6; }
+    .note strong { color: #584609; }
+    .footer { padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; }
+    @media (max-width: 760px) {
+      .nav a:not(.nav-cta) { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 48px 8%; }
+      .mockup { justify-self: center; transform: none; }
+      .section { padding: 64px 0; }
+      .section-head { align-items: start; flex-direction: column; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .problem-card { min-height: 145px; }
+      .problem-card h3 { margin-top: 20px; }
+      .need { grid-template-columns: 1fr; gap: 17px; padding: 23px; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .step:not(:last-child):after { display: none; }
+      .deliverables { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .topbar { height: 66px; }
+      .brand { font-size: 13px; }
+      .nav .nav-cta { padding: 10px 12px; font-size: 11px; }
+      .hero { min-height: auto; padding: 38px 23px; border-radius: 20px; }
+      h1 { font-size: 46px; }
+      .hero-copy { font-size: 15px; }
+      .steps { grid-template-columns: 1fr; }
+      .step { min-height: 150px; }
+      .step h3 { margin-top: 19px; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *:before, *:after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">⌂</span>Учебный проект · вариант 5</a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="#problem">Задача</a>
+      <a href="#approach">Решение</a>
+      <a href="#materials">Материалы</a>
+      <a class="nav-cta" href="prototype/index.html">Открыть прототип ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="wrap hero" aria-labelledby="main-title">
+      <div>
+        <span class="eyebrow">От запроса — к проверяемому решению</span>
+        <h1 id="main-title">Свободное место без сюрпризов</h1>
+        <p class="hero-copy">Концепция простой карты коворкинга: посетитель заранее видит занятость, а администратор быстро обновляет статусы — без датчиков и бронирования.</p>
+        <div class="actions">
+          <a class="button" href="prototype/index.html">Посмотреть демо</a>
+          <a class="button secondary" href="#materials">Материалы проекта ↓</a>
+        </div>
+      </div>
+      <div class="mockup" aria-label="Иллюстрация карты свободных мест">
+        <div class="mock-card">
+          <div class="mock-head"><strong>Зона самостоятельной работы</strong><span class="live">● ДЕМО</span></div>
+          <div class="seats" aria-hidden="true">
+            <div class="seat">A1<small>Свободно · розетка</small></div>
+            <div class="seat busy">A2<small>Занято</small></div>
+            <div class="seat">A3<small>Свободно · розетка</small></div>
+            <div class="seat">B1<small>Свободно · тихо</small></div>
+            <div class="seat busy">B2<small>Занято · розетка</small></div>
+            <div class="seat">B3<small>Свободно · тихо</small></div>
+          </div>
+          <div class="mock-foot"><span>4 из 6 мест свободны</span><span>Макетные данные</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="problem">
+      <div class="section-head">
+        <div><div class="section-tag">01 · Контекст</div><h2>Проблема — не в отсутствии приложения</h2></div>
+        <p class="section-lead">Исходная фраза заказчика — только начало разговора. До выбора решения нужно понять, кому и в какой момент не хватает информации.</p>
+      </div>
+      <div class="problem-grid">
+        <article class="problem-card"><span class="card-number">ПРОБЛЕМА 01</span><h3>Неопределённость до визита</h3><p>Посетитель не знает, есть ли место, пока не придёт в зону.</p></article>
+        <article class="problem-card"><span class="card-number">ПРОБЛЕМА 02</span><h3>Повторные вопросы</h3><p>Администратор тратит время на ответы о занятости и условиях места.</p></article>
+        <article class="problem-card"><span class="card-number">ОГРАНИЧЕНИЕ</span><h3>Нет автоматических датчиков</h3><p>Первый вариант должен работать с ручным обновлением и без сбора персональных данных.</p></article>
+      </div>
+      <div class="need">
+        <div><span class="need-label">Исходный запрос</span><blockquote>«Сделайте карту свободных мест»</blockquote></div>
+        <div><span class="need-label">Рабочая формулировка потребности</span><p>Дать посетителю понятную информацию о доступности места до визита, а администратору — простой способ поддерживать её актуальность.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="approach">
+      <div class="section-head">
+        <div><div class="section-tag">02 · Логика решения</div><h2>Небольшой пилот вместо догадок</h2></div>
+        <p class="section-lead">Прототип показывает ключевые сценарии. Числа и допущения ниже — не результаты исследования: их нужно проверить на пилоте.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="step-num">ШАГ 01</span><h3>Посетитель проверяет</h3><p>Смотрит статусы и время последнего обновления.</p></article>
+        <article class="step"><span class="step-num">ШАГ 02</span><h3>Выбирает место</h3><p>Фильтрует доступные места по розетке и тихой зоне.</p></article>
+        <article class="step"><span class="step-num">ШАГ 03</span><h3>Администратор обновляет</h3><p>Меняет состояние вручную; карта не обещает бронирование.</p></article>
+        <article class="step"><span class="step-num">ШАГ 04</span><h3>Команда измеряет</h3><p>Сначала фиксирует исходный уровень, затем оценивает результат пилота.</p></article>
+      </div>
+      <div class="note"><span aria-hidden="true">ⓘ</span>      <span><strong>Статус материалов:</strong> функциональная проверка прототипа в браузере проведена. Интервью с реальным заказчиком, тестирование с внешними пользователями и полевой пилот нужно провести на площадке.</span></div>
+    </section>
+
+    <section class="wrap section" id="materials">
+      <div class="section-head">
+        <div><div class="section-tag">03 · Результаты</div><h2>Все материалы — в одном месте</h2></div>
+        <p class="section-lead">Документы можно открыть прямо из этой страницы. Исходные вопросы интервью сохранены без изменений.</p>
+      </div>
+      <div class="deliverables">
+        <a class="deliverable" href="Протокол_интервью_вариант5.docx"><span class="file-icon">DOCX</span><span><span class="file-title">Протокол интервью</span><span class="file-detail">Учебный сценарий · запрос, потребность, вопросы</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="Отчет_по_практике_вариант5.html"><span class="file-icon">HTML</span><span><span class="file-title">Отчёт и дневник практики</span><span class="file-detail">Открыть в браузере · пять дней работы</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="Отчет_по_практике_вариант5.docx" download><span class="file-icon">DOCX</span><span><span class="file-title">Скачать отчёт для Word</span><span class="file-detail">Редактируемый документ</span></span><span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="deliverable" href="Техническое_задание_вариант5.html"><span class="file-icon">HTML</span><span><span class="file-title">Техническое задание</span><span class="file-detail">Открыть в браузере · требования и критерии</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="Техническое_задание_вариант5.docx" download><span class="file-icon">DOCX</span><span><span class="file-title">Скачать ТЗ для Word</span><span class="file-detail">Редактируемый документ</span></span><span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="deliverable" href="Презентация_вариант5.pptx"><span class="file-icon">PPTX</span><span><span class="file-title">Презентация заказчику</span><span class="file-detail">7 слайдов · проблема, решение, пилот</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="prototype/index.html"><span class="file-icon">DEMO</span><span><span class="file-title">Кликабельный прототип</span><span class="file-detail">Карта, карточка места, история, настройки</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="Сценарий_интервью_и_лист_проверки.html"><span class="file-icon">FORM</span><span><span class="file-title">Сценарий интервью и лист проверки</span><span class="file-detail">Вопросы заказчику · задания пользователям · фиксация наблюдений</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="4к_1день.html"><span class="file-icon">HTML</span><span><span class="file-title">Сценарий первого дня практики</span><span class="file-detail">Материалы занятия, задания и варианты</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="deliverable" href="Первая%20пара%20Вопросы.docx"><span class="file-icon">DOCX</span><span><span class="file-title">Вопросы для интервью</span><span class="file-detail">Исходный документ · не изменён</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <div class="note"><span aria-hidden="true">✓</span><span><strong>Открытие файлов:</strong> DOCX и PPTX скачиваются или открываются приложением, установленным на устройстве. Страница и прототип работают локально и не требуют сервера.</span></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><span>Учебная практика · «Анализ потребностей заказчика»</span><span>Вариант 5 · карта коворкинга</span></div></footer>
+</body>
+</html>

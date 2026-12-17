@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164b3b">
+  <title>Сценарий интервью и лист проверки</title>
+  <style>
+    :root {
+      --ink: #17231e;
+      --muted: #64736b;
+      --green: #164b3b;
+      --line: #dfe7df;
+      --paper: #f5f7f3;
+      --yellow: #fff8df;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; }
+    .wrap { width: min(940px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 18px 0; }
+    header a { color: var(--green); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .toolbar { position: sticky; top: 0; z-index: 3; display: flex; justify-content: flex-end; gap: 8px; padding: 10px 0; background: rgba(245,247,243,.94); backdrop-filter: blur(8px); }
+    button { min-height: 40px; padding: 0 14px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: white; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+    button.secondary { background: white; color: var(--green); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #9bc7ad; outline-offset: 2px; }
+    .hero { padding: 30px; border-radius: 18px; background: var(--green); color: white; }
+    .eyebrow { color: #d7f36a; font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 11px 0 8px; font-size: clamp(29px, 5vw, 43px); line-height: 1.07; letter-spacing: -.04em; }
+    .hero p { max-width: 720px; margin: 0; color: #dce8df; font-size: 14px; }
+    main { padding: 24px 0 60px; }
+    section { margin: 18px 0; padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    h2 { margin: 0 0 14px; font-size: 22px; letter-spacing: -.025em; }
+    h3 { margin: 24px 0 8px; font-size: 16px; }
+    p { margin: 8px 0; }
+    .lead { color: var(--muted); font-size: 13px; }
+    .notice { margin: 14px 0; padding: 14px 16px; border: 1px solid #eadca9; border-radius: 10px; background: var(--yellow); color: #66551f; font-size: 12px; }
+    .notice strong { color: #51420f; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    label { display: block; color: #46564c; font-size: 11px; font-weight: 750; }
+    input, textarea, select { width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px solid #cfdad0; border-radius: 7px; background: white; color: var(--ink); font: inherit; font-size: 12px; }
+    textarea { min-height: 76px; resize: vertical; }
+    input[type="checkbox"] { width: auto; margin: 0 7px 0 0; vertical-align: middle; }
+    .check-label { display: inline-block; margin: 6px 18px 6px 0; font-weight: 600; }
+    ol, ul { padding-left: 22px; }
+    li { margin: 8px 0; }
+    .question { margin: 10px 0; padding: 13px 15px; border-left: 3px solid #b1d0b8; border-radius: 0 9px 9px 0; background: #f5f8f4; }
+    .question strong { display: block; font-size: 13px; }
+    .probe { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { min-width: 110px; padding: 9px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eff4ef; font-size: 10px; }
+    td input, td select, td textarea { min-width: 100px; margin: 0; }
+    td textarea { min-height: 52px; }
+    .task { margin: 11px 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; }
+    .task strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .task p { margin: 0; color: var(--muted); font-size: 12px; }
+    .small { color: var(--muted); font-size: 11px; }
+    .export[hidden] { display: none; }
+    .export textarea { min-height: 220px; font-family: Consolas, monospace; }
+    .export-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    footer { padding: 18px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    @media (max-width: 650px) {
+      .hero { padding: 24px 20px; }
+      section { padding: 19px 16px; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .toolbar { justify-content: stretch; }
+      .toolbar button { flex: 1; padding: 0 8px; }
+    }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      .wrap { width: 100%; }
+      header, .toolbar, .no-print { display: none !important; }
+      .hero { padding: 16px; border-radius: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      section { break-inside: avoid; margin: 10px 0; padding: 14px; }
+      input, textarea, select { border-color: #9da99e; background: white; color: black; }
+      textarea { min-height: 55px; }
+      .question, .task, .notice { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      a { color: black; text-decoration: none; }
+      footer { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap"><a href="index.html">← К проекту «Свободное место»</a></header>
+  <div class="wrap toolbar no-print">
+    <button class="secondary" type="button" id="printButton">Печать / PDF</button>
+    <button type="button" id="downloadButton">Скачать заполненные заметки</button>
+  </div>
+  <main class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Практический бланк · вариант 5</div>
+      <h1>Интервью и проверка прототипа</h1>
+      <p>Проведите разговор с представителем заказчика, затем отдельно проверьте интерфейс с 2–3 пользователями. Записывайте наблюдения и гипотезы раздельно.</p>
+    </div>
+
+    <div class="notice"><strong>Не подменяйте этим документом реальные результаты.</strong> Бланк — сценарий для будущей сессии. Не записывайте имена, телефоны и другие идентификаторы; аудио- или видеозапись делайте только с отдельного согласия.</div>
+
+    <form id="fieldForm">
+      <section aria-labelledby="prepare-title">
+        <h2 id="prepare-title">0. Подготовка сессии</h2>
+        <p class="lead">Интервью с заказчиком и тестирование макета — разные сессии. Не показывайте решение до выяснения текущего процесса и проблемы.</p>
+        <div class="meta-grid">
+          <label>Код сессии (без имени)<input name="Код сессии" placeholder="Например, INT-01 или UX-01"></label>
+          <label>Дата и время<input name="Дата и время" type="datetime-local"></label>
+          <label>Роль участника<select name="Роль участника"><option value="">Выберите</option><option>Администратор / заказчик</option><option>Посетитель / студент</option><option>Сотрудник смены</option><option>Другое</option></select></label>
+        </div>
+        <label>Согласие на заметки
+          <select name="Согласие"><option value="">Не отмечено</option><option>Да, на анонимные заметки</option><option>Нет — сессию не начинаем</option></select>
+        </label>
+        <h3>Вступление — прочитать участнику</h3>
+        <div class="question"><strong>«Мы проверяем идею и понятность макета, а не вас. Здесь нет правильных ответов. Можно пропустить любой вопрос или остановить разговор. Я буду записывать заметки без имени. Вы согласны?»</strong><div class="probe">Если планируется запись аудио/видео, запросите на неё отдельное согласие; по умолчанию не записывайте.</div></div>
+        <div class="notice"><strong>Правила интервьюера:</strong> задавайте по одному открытому вопросу; не подсказывайте желаемый ответ; просите вспомнить конкретный последний случай; отделяйте услышанное от своей интерпретации.</div>
+      </section>
+
+      <section aria-labelledby="interview-title">
+        <h2 id="interview-title">1. Сценарий интервью с заказчиком</h2>
+        <p class="lead">Ориентир — 20–30 минут. Уточняющие вопросы используйте только когда ответа недостаточно; не обязательно задавать все подряд.</p>
+        <div class="question"><strong>Контекст: «Расскажите, как сейчас проходит обычный рабочий день в зоне?»</strong><div class="probe">Уточнить: кто проверяет места, как фиксируется занятость, какие инструменты уже используются?</div></div>
+        <div class="question"><strong>Последний случай: «Вспомните последний раз, когда посетитель не нашёл место. Что произошло по шагам?»</strong><div class="probe">Уточнить: когда и где это было, кто участвовал, что человек сделал дальше? Не просите оценку «часто/редко» без примера.</div></div>
+        <div class="question"><strong>Последствия: «Что было самым неудобным в этой ситуации? На кого и как это повлияло?»</strong><div class="probe">Уточнить измеримые последствия: потерянное время, повторные вопросы, отказ от визита. Не предлагайте варианты до свободного ответа.</div></div>
+        <div class="question"><strong>Причина: «Почему, по-вашему, это произошло?»</strong><div class="probe">При необходимости повторить «Что привело к этому?» до первопричины; не настаивать на ровно пяти ответах.</div></div>
+        <div class="question"><strong>Исключения: «Бывают ли случаи, когда место выглядит свободным, но его нельзя занимать?»</strong><div class="probe">Уточнить правила вещей, уборки, временной недоступности и то, кто вправе менять статус.</div></div>
+        <div class="question"><strong>Ограничения: «Что нельзя менять? Сколько времени реально можно тратить на обновление статуса?»</strong><div class="probe">Уточнить сменность, устройство, связь, доступность QR-кода и ответственность за устаревшие сведения.</div></div>
+        <div class="question"><strong>Желаемый результат: «По каким наблюдаемым признакам через месяц вы поймёте, что стало лучше?»</strong><div class="probe">Спросить исходное значение, способ и период измерения. Если данных нет — записать «база не измерена», не придумывать число.</div></div>
+        <div class="question"><strong>Завершение: «Что важное я не спросил? Можно ли вернуться к вам с кратким резюме для проверки?»</strong><div class="probe">Перескажите понимание проблемы нейтрально и попросите поправить неточности.</div></div>
+      </section>
+
+      <section aria-labelledby="notes-title">
+        <h2 id="notes-title">2. Лист фиксации интервью</h2>
+        <p class="lead">Заполняйте во время сессии. Для каждого вывода отмечайте источник и уверенность; цитату фиксируйте дословно только если успели записать точно.</p>
+        <label>Текущий процесс — факты и примеры<textarea name="Текущий процесс" placeholder="Что участник реально описал? Укажите шаги и источник."></textarea></label>
+        <label>Проблемные эпизоды / последствия<textarea name="Эпизоды и последствия" placeholder="Последний конкретный случай, последствия, кого затронуло."></textarea></label>
+        <label>Цитаты (только дословные) и наблюдения<textarea name="Цитаты и наблюдения" placeholder="Цитата — в кавычках; отдельно пометьте своё наблюдение."></textarea></label>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Тема</th><th>Что услышали / увидели</th><th>Тип данных</th><th>Что проверить дальше</th></tr></thead>
+            <tbody>
+              <tr><td>Свободное место означает</td><td><textarea name="Место означает"></textarea></td><td><select name="Тип место"><option>Факт из примера</option><option>Мнение</option><option>Гипотеза команды</option></select></td><td><textarea name="Проверка место"></textarea></td></tr>
+              <tr><td>Обновление статуса</td><td><textarea name="Обновление статуса"></textarea></td><td><select name="Тип обновление"><option>Факт из примера</option><option>Мнение</option><option>Гипотеза команды</option></select></td><td><textarea name="Проверка обновление"></textarea></td></tr>
+              <tr><td>Критерий успеха</td><td><textarea name="Критерий успеха"></textarea></td><td><select name="Тип критерий"><option>Факт из примера</option><option>Мнение</option><option>Гипотеза команды</option></select></td><td><textarea name="Проверка критерий"></textarea></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <label>Открытые вопросы и противоречия<textarea name="Открытые вопросы" placeholder="Не устраняйте противоречия догадкой — назначьте способ проверки."></textarea></label>
+        <label>Черновая формулировка потребности<textarea name="Потребность" placeholder="Кому нужно что изменить и зачем — без названия системы или функции."></textarea></label>
+      </section>
+
+      <section aria-labelledby="usability-title">
+        <h2 id="usability-title">3. Проверка понятности прототипа</h2>
+        <p class="lead">Проведите отдельно с 2–3 людьми, которые не создавали макет. Дайте телефон или откройте прототип сами; просите думать вслух. Не объясняйте интерфейс до выполнения задания.</p>
+        <div class="notice">Перед началом: «Мы проверяем макет, не вас. Пожалуйста, говорите, что вы ищете и чего ожидаете. Если что-то непонятно — это полезный результат».</div>
+        <div class="task"><strong>Задание A · найти место</strong><p>«Представьте, что вам нужно поработать с ноутбуком. Найдите свободное место с розеткой». Не называйте путь по интерфейсу.</p></div>
+        <div class="task"><strong>Задание B · понять ограничения</strong><p>«Насколько свежая здесь информация? Что означает статус “свободно” — можно ли считать место забронированным?»</p></div>
+        <div class="task"><strong>Задание C · обновить статус (только если участник — администратор)</strong><p>«Отметьте место A1 занятым и проверьте, изменилось ли число свободных мест». Не подсказывайте вкладку настроек.</p></div>
+        <p class="small">30 секунд — предварительный порог для задания A из учебного сценария, а не доказанная норма. Записывайте фактическое время; пересмотрите порог с заказчиком.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Код / задача</th><th>Выполнено?</th><th>Время (сек.)</th><th>Подсказки / ошибки</th><th>Цитата / затруднение</th></tr></thead>
+            <tbody>
+              <tr><td><input name="UX код A" placeholder="UX-01 · A"></td><td><select name="UX успех A"><option>Не проверено</option><option>Самостоятельно</option><option>С подсказкой</option><option>Не выполнено</option></select></td><td><input name="UX время A" inputmode="numeric"></td><td><textarea name="UX ошибки A"></textarea></td><td><textarea name="UX цитата A"></textarea></td></tr>
+              <tr><td><input name="UX код B" placeholder="UX-01 · B"></td><td><select name="UX успех B"><option>Не проверено</option><option>Самостоятельно</option><option>С подсказкой</option><option>Не выполнено</option></select></td><td><input name="UX время B" inputmode="numeric"></td><td><textarea name="UX ошибки B"></textarea></td><td><textarea name="UX цитата B"></textarea></td></tr>
+              <tr><td><input name="UX код C" placeholder="UX-01 · C"></td><td><select name="UX успех C"><option>Не проверено</option><option>Самостоятельно</option><option>С подсказкой</option><option>Не выполнено</option></select></td><td><input name="UX время C" inputmode="numeric"></td><td><textarea name="UX ошибки C"></textarea></td><td><textarea name="UX цитата C"></textarea></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <label>Итог сессии: что поняли неправильно или не нашли?<textarea name="Итог сессии"></textarea></label>
+      </section>
+
+      <section aria-labelledby="synthesis-title">
+        <h2 id="synthesis-title">4. Сводка после сессий</h2>
+        <div class="meta-grid">
+          <label>Наблюдавшиеся факты<textarea name="Факты" placeholder="Только то, что участники сказали или сделали."></textarea></label>
+          <label>Гипотезы, требующие проверки<textarea name="Гипотезы" placeholder="Что пока предполагает команда."></textarea></label>
+          <label>Изменения прототипа и основание<textarea name="Изменения" placeholder="Что изменили и на какое наблюдение опирались."></textarea></label>
+        </div>
+        <label>Следующий шаг / ответственный / срок<textarea name="Следующий шаг"></textarea></label>
+        <p class="small">До публикации вывода проверьте: нет ли имён и контактов; отделены ли факты от интерпретаций; указано ли число участников; не представлены ли цели-гипотезы как достигнутые результаты.</p>
+      </section>
+    </form>
+    <section class="export" id="exportPanel" aria-labelledby="export-title" hidden>
+      <h2 id="export-title">Текст заполненного листа</h2>
+      <p class="lead" id="exportHelp">Если браузер не скачал файл автоматически, скопируйте этот текст в документ.</p>
+      <textarea id="exportText" aria-label="Экспорт заметок" readonly></textarea>
+      <div class="export-actions no-print"><button class="secondary" type="button" id="copyButton">Скопировать текст</button></div>
+    </section>
+  </main>
+  <footer class="wrap">Учебный проект · Вариант 5 · Бланк не хранит данные автоматически. Скачайте заметки или распечатайте лист после заполнения.</footer>
+  <script>
+    const form = document.getElementById("fieldForm");
+    document.getElementById("printButton").addEventListener("click", () => window.print());
+    document.getElementById("downloadButton").addEventListener("click", () => {
+      const rows = [...form.elements]
+        .filter(element => element.name)
+        .map(element => `${element.name}: ${element.value || "—"}`);
+      const content = [
+        "Сценарий интервью и лист проверки прототипа",
+        "Проект: карта свободных мест · Вариант 5",
+        "Не включайте имена, контакты и другие персональные данные.",
+        "",
+        ...rows
+      ].join("\r\n");
+      document.getElementById("exportText").value = content;
+      document.getElementById("exportPanel").hidden = false;
+      document.getElementById("exportPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      const blob = new Blob(["\uFEFF", content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Лист_интервью_и_проверки.txt";
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+        link.remove();
+      }, 1000);
+    });
+    document.getElementById("copyButton").addEventListener("click", async () => {
+      const output = document.getElementById("exportText");
+      try {
+        await navigator.clipboard.writeText(output.value);
+        document.getElementById("exportHelp").textContent = "Заметки скопированы. Вставьте их в документ для сохранения.";
+      } catch (error) {
+        output.focus();
+        output.select();
+        document.getElementById("exportHelp").textContent = "Автокопирование недоступно. Текст выделен — нажмите Ctrl+C.";
+      }
+    });
+  </script>
+</body>
+</html>
